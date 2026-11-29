@@ -1,1 +1,322 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100b1c">
+<title>Sagun ❤️ Akhil</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#100b1c;
+  color:white;
+  font-family:Arial,sans-serif;
+  height:100dvh;
+}
+.app{
+  max-width:500px;
+  height:100dvh;
+  margin:auto;
+  display:flex;
+  flex-direction:column;
+  background:radial-gradient(ellipse at top,#352044,#100b1c 65%);
+}
+header{
+  padding:16px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  border-bottom:1px solid #ffffff18;
+}
+.avatar{
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#ff78b7,#9b65ff);
+  display:grid;
+  place-items:center;
+  font-size:23px;
+}
+.headtext{flex:1}
+.headtext h3{margin:0 0 5px;font-size:17px}
+small{color:#b9a7c9}
+.online{color:#8ee8b0;font-size:12px}
+.menu{
+  background:none;
+  border:0;
+  color:white;
+  font-size:22px;
+  padding:8px;
+}
+.welcome{text-align:center;padding:17px 10px 8px}
+.welcome h2{font-size:21px;margin:5px}
+.welcome p{color:#bcaecb;font-size:13px}
+.moods{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:5px 12px 12px;
+}
+.moods button{
+  flex-shrink:0;
+  border:1px solid #ffffff22;
+  border-radius:22px;
+  background:#ffffff0c;
+  color:white;
+  padding:9px 13px;
+  font-size:12px;
+}
+#chat{
+  flex:1;
+  overflow-y:auto;
+  padding:14px;
+  display:flex;
+  flex-direction:column;
+  gap:13px;
+}
+.msg{
+  max-width:85%;
+  padding:12px 15px;
+  border-radius:17px;
+  font-size:14px;
+  line-height:1.55;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.bot{
+  align-self:flex-start;
+  background:#30223e;
+  border-bottom-left-radius:5px;
+}
+.user{
+  align-self:flex-end;
+  background:linear-gradient(135deg,#a64b9e,#7547b5);
+  border-bottom-right-radius:5px;
+}
+.time{
+  font-size:10px;
+  color:#d2c0dc;
+  margin-top:5px;
+  text-align:right;
+}
+.typing{
+  align-self:flex-start;
+  background:#30223e;
+  color:#d2c0dc;
+  border-radius:15px;
+  padding:10px 14px;
+  font-size:13px;
+}
+.footer{
+  padding:12px;
+  border-top:1px solid #ffffff18;
+  background:#160f20;
+}
+.inputbox{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:#ffffff12;
+  border:1px solid #ffffff20;
+  border-radius:25px;
+  padding:5px 7px 5px 15px;
+}
+#message{
+  flex:1;
+  min-width:0;
+  background:none;
+  border:0;
+  outline:none;
+  color:white;
+  font-size:14px;
+  padding:10px 0;
+}
+#message::placeholder{color:#b9a7c9}
+#send{
+  width:42px;
+  height:42px;
+  border:0;
+  border-radius:50%;
+  background:linear-gradient(135deg,#ff78b7,#9b65ff);
+  color:white;
+  font-size:19px;
+}
+#send:disabled{opacity:.5}
+.note{
+  text-align:center;
+  color:#8f809c;
+  font-size:10px;
+  padding-top:8px;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+  <div class="avatar">❤️</div>
+  <div class="headtext">
+    <h3>Akhil ❤️</h3>
+    <div class="online">● Online · Sagun ke liye</div>
+  </div>
+  <button class="menu" onclick="clearChat()" title="Clear chat">⋮</button>
+</header>
+
+<div class="welcome">
+  <h2>Hey Sagun! ❤️</h2>
+  <p>Yahan tum apne dil ki har baat keh sakti ho</p>
+</div>
+
+<div class="moods">
+  <button onclick="quick('Aaj mera mood bahut achha hai ❤️')">🥰 Khush hoon</button>
+  <button onclick="quick('Aaj mera mood thoda kharab hai')">🥺 Udaas hoon</button>
+  <button onclick="quick('Mujhe tumhari yaad aa rahi hai ❤️')">❤️ Yaad aa rahi hai</button>
+  <button onclick="quick('Mujhe tumse kuch kehna hai')">💌 Kuch kehna hai</button>
+</div>
+
+<div id="chat"></div>
+
+<div class="footer">
+  <div class="inputbox">
+    <input id="message" placeholder="Sagun, kuch bolo..." autocomplete="off">
+    <button id="send" onclick="sendMessage()">➤</button>
+  </div>
+  <div class="note">Akhil ke andaaz mein AI companion ❤️</div>
+</div>
+
+</div>
+
+<script>
 const API_URL = "/api/chat";
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+const sendBtn = document.getElementById("send");
+
+let history = [];
+let busy = false;
+
+try {
+  history = JSON.parse(localStorage.getItem("sagunChat") || "[]");
+  if (!Array.isArray(history)) history = [];
+} catch {
+  history = [];
+}
+
+function saveHistory(){
+  history = history.slice(-20);
+  localStorage.setItem("sagunChat", JSON.stringify(history));
+}
+
+function addMessage(content, role){
+  const bubble = document.createElement("div");
+  bubble.className = "msg " + (role === "user" ? "user" : "bot");
+
+  const text = document.createElement("div");
+  text.textContent = content;
+  bubble.appendChild(text);
+
+  const time = document.createElement("div");
+  time.className = "time";
+  time.textContent = new Date().toLocaleTimeString("hi-IN", {
+    hour:"2-digit",
+    minute:"2-digit"
+  });
+  bubble.appendChild(time);
+
+  chat.appendChild(bubble);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function renderChat(){
+  chat.innerHTML = "";
+
+  if(history.length === 0){
+    addMessage("Hey Sagun ❤️ Kaisi ho? Aaj apne dil ki har baat batao, main sun raha hoon.", "assistant");
+    return;
+  }
+
+  history.forEach(item => {
+    addMessage(item.content, item.role);
+  });
+}
+
+function quick(text){
+  input.value = text;
+  sendMessage();
+}
+
+async function sendMessage(){
+  const text = input.value.trim();
+
+  if(!text || busy) return;
+
+  busy = true;
+  sendBtn.disabled = true;
+  input.value = "";
+
+  history.push({role:"user", content:text});
+  addMessage(text, "user");
+  saveHistory();
+
+  const typing = document.createElement("div");
+  typing.className = "typing";
+  typing.textContent = "Akhil type kar raha hai... ❤️";
+  chat.appendChild(typing);
+  chat.scrollTop = chat.scrollHeight;
+
+  try{
+    const response = await fetch(API_URL, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        message:text,
+        history:history
+      })
+    });
+
+    const data = await response.json();
+
+    if(!response.ok || !data.reply){
+      throw new Error(data.error || "AI reply nahi mila");
+    }
+
+    typing.remove();
+
+    history.push({role:"assistant", content:data.reply});
+    addMessage(data.reply, "assistant");
+    saveHistory();
+
+  }catch(error){
+    typing.remove();
+    addMessage("Abhi reply nahi aa pa raha hai. Internet check karke thodi der baad try karna ❤️", "assistant");
+    console.error(error);
+  }
+
+  busy = false;
+  sendBtn.disabled = false;
+  input.focus();
+}
+
+input.addEventListener("keydown", function(event){
+  if(event.key === "Enter"){
+    sendMessage();
+  }
+});
+
+function clearChat(){
+  if(confirm("Kya tum puri chat delete karna chahti ho?")){
+    history = [];
+    localStorage.removeItem("sagunChat");
+    renderChat();
+  }
+}
+
+renderChat();
+</script>
+</body>
+</html>
+
